@@ -28,6 +28,6 @@ from django.urls import path, include
 urlpatterns = [
     path('admin/', admin.site.urls),
     
-    # This tells Django to send all web traffic to your shakti app's urls.py
-    path('', include('shakti.urls')), 
+    # This tells Django to send all web traffic to your Shakti app's urls.py
+    path('', include('Shakti.urls')), 
 ]

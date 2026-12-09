@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import shutil
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-6uh=c2mki0ta&2)ie2dg2l(j-d=sz05q!9!&&4f0n74ys$h@8h')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False' if os.environ.get('VERCEL') else 'True') == 'True'
 
 # Add your domain here, e.g. 'vayuwatch.com', 'www.vayuwatch.com'
 ALLOWED_HOSTS = [
@@ -49,7 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'shakti',
+    'Shakti',
 ]
 
 MIDDLEWARE = [
@@ -86,10 +87,17 @@ WSGI_APPLICATION = 'VayuWatch.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+DB_PATH = BASE_DIR / 'db.sqlite3'
+if os.environ.get('VERCEL'):
+    tmp_db = Path('/tmp/db.sqlite3')
+    if not tmp_db.exists() and DB_PATH.exists():
+        shutil.copy2(DB_PATH, tmp_db)
+    DB_PATH = tmp_db
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DB_PATH,
     }
 }
 

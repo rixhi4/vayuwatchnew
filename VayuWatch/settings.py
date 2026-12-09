@@ -90,9 +90,12 @@ WSGI_APPLICATION = 'VayuWatch.wsgi.application'
 DB_PATH = BASE_DIR / 'db.sqlite3'
 if os.environ.get('VERCEL'):
     tmp_db = Path('/tmp/db.sqlite3')
-    if not tmp_db.exists() and DB_PATH.exists():
-        shutil.copy2(DB_PATH, tmp_db)
-    DB_PATH = tmp_db
+    try:
+        if not tmp_db.exists() and DB_PATH.exists():
+            shutil.copy2(DB_PATH, tmp_db)
+        DB_PATH = tmp_db
+    except OSError:
+        pass
 
 DATABASES = {
     'default': {

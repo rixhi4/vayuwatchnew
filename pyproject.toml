@@ -1,13 +1,2 @@
-[project]
-name = "vayuwatch"
-version = "0.1.0"
-description = "VayuWatch — Smart Carbon Footprint Tracker"
-requires-python = ">=3.11"
-dependencies = [
-    "Django==5.2.1",
-    "whitenoise==6.9.0",
-    "gunicorn==23.0.0",
-]
-
 [tool.vercel]
 entrypoint = "VayuWatch.wsgi:application"

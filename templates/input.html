@@ -1,0 +1,234 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Log Footprint – VayuWatch</title>
+<link rel="stylesheet" href="{% static 'style.css' %}?v=20"/>
+</head>
+<body>
+<div id="scroll-progress"></div>
+<canvas id="particle-canvas"></canvas>
+<div id="notif-container"></div>
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<div class="dash-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="{% url 'index' %}" class="sidebar-logo">
+        <span class="brand-mark" style="width:30px;height:30px;border-radius:9px;" aria-hidden="true">
+          <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        Vayu<span>Watch</span>
+      </a>
+      <div class="sidebar-tagline">Smart Carbon Tracker</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard/" class="nav-item">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="/leaderboard/" class="nav-item">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Leaderboard
+      </a>
+      <a href="/input/" class="nav-item active">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Log Footprint
+      </a>
+      <a href="/community/" class="nav-item">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Community
+      </a>
+      <a href="/challenge/" class="nav-item">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+        Challenges
+      </a>
+      <a href="/awareness/" class="nav-item">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        Awareness
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-ava" id="sidebar-ava">VW</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">{{ profile.full_name|default:request.user.username|default:"Eco User" }}</div>
+          <div class="user-email" id="sidebar-email">{{ request.user.email|default:"user@vayuwatch.com" }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content" id="main-content">
+    <div class="top-header">
+      <div style="display:flex;align-items:center;gap:.85rem;min-width:0;">
+        <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <div class="header-left">
+          <div class="page-title">Log Footprint</div>
+          <div class="greeting" id="greeting-text"></div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="clock-pill">
+          <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="clock" id="clock-display">--:--:--</span>
+        </div>
+        <div class="dropdown-wrapper">
+          <button class="header-btn" onclick="toggleDropdown('settings-dd')" title="Appearance" aria-label="Theme settings">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+          <div class="dropdown-menu" id="settings-dd">
+            <div class="dropdown-item" onclick="setTheme('dark')">Dark Mode</div>
+            <div class="dropdown-item" onclick="setTheme('light')">Light Mode</div>
+          </div>
+        </div>
+        <div class="dropdown-wrapper">
+          <button class="header-btn" onclick="toggleDropdown('profile-dd')" title="Account" aria-label="Profile menu">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>
+          <div class="dropdown-menu" id="profile-dd">
+            <div class="dropdown-header">
+              <div class="d-name" id="dd-name">{{ profile.full_name|default:request.user.username|default:"Eco User" }}</div>
+              <div class="d-email" id="dd-email">{{ request.user.email|default:"user@vayuwatch.com" }}</div>
+            </div>
+            <div class="dropdown-item" onclick="window.location.href='/logout/'" style="color:#f43f5e;">Logout</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inputs-page">
+      {% csrf_token %}
+      <div class="page-header">
+        <div>
+          <h2>Calculate Your Daily CO&#8322;</h2>
+          <div class="page-subtitle">Enter today's travel, meals, water, plastics, and electricity usage to update your score</div>
+        </div>
+      </div>
+
+      <div class="input-cards">
+        <div class="input-card transport-card">
+          <div class="card-glow"></div>
+          <div class="input-card-header">
+            <div class="input-card-icon">🚗</div>
+            <div><h3>Transport</h3><span>Daily travel emissions</span></div>
+          </div>
+          <div class="input-row">
+            <label for="fuel-type">Fuel Type</label>
+            <select id="fuel-type" class="input-sm select-input">
+              <option value="petrol">Petrol</option>
+              <option value="diesel">Diesel</option>
+              <option value="ev">EV</option>
+              <option value="cng">CNG</option>
+            </select>
+          </div>
+          <div class="input-row">
+            <label for="vehicle-type">Vehicle Type</label>
+            <select id="vehicle-type" class="input-sm select-input">
+              <option value="car">Car</option>
+              <option value="bike">Bike</option>
+              <option value="bus">Public Bus</option>
+              <option value="Metro">Metro</option>
+              <option value="train">Train</option>
+              <option value="cycle">Cycle</option>
+            </select>
+          </div>
+          <div class="input-row"><label for="in-bus">Total Distance (km)</label><input class="input-sm" id="in-bus" type="number" placeholder="0" min="0" step="any"/></div>
+        </div>
+
+        <div class="input-card">
+          <div class="card-glow orange"></div>
+          <div class="input-card-header">
+            <div class="input-card-icon food-icon">🍽️</div>
+            <div><h3>Food</h3><span>Meal consumption</span></div>
+          </div>
+          <div class="input-row"><label for="in-veg">Veg Meals</label><input class="input-sm" id="in-veg" type="number" placeholder="0" min="0"/></div>
+          <div class="input-row"><label for="in-nonveg">Non-Veg Meals</label><input class="input-sm" id="in-nonveg" type="number" placeholder="0" min="0"/></div>
+          <div class="input-row"><label for="in-vegan">Vegan Meals</label><input class="input-sm" id="in-vegan" type="number" placeholder="0" min="0"/></div>
+        </div>
+
+        <div class="input-card">
+          <div class="card-glow blue"></div>
+          <div class="input-card-header">
+            <div class="input-card-icon plastic-icon">🍾</div>
+            <div><h3>Plastic Usage</h3><span>Single-use &amp; packaging</span></div>
+          </div>
+          <div class="input-row"><label for="in-plastic-small">Small (Packets, wrappers)</label><input class="input-sm" id="in-plastic-small" type="number" placeholder="0" min="0"/></div>
+          <div class="input-row"><label for="in-plastic-large">Large (PVC items, bottles)</label><input class="input-sm" id="in-plastic-large" type="number" placeholder="0" min="0"/></div>
+        </div>
+
+        <div class="input-card">
+          <div class="card-glow blue"></div>
+          <div class="input-card-header">
+            <div class="input-card-icon water-icon">💧</div>
+            <div><h3>Water Usage</h3><span>Daily water consumption</span></div>
+          </div>
+          <div class="input-row"><label for="in-water-shower">Shower / Bath (Minutes)</label><input class="input-sm" id="in-water-shower" type="number" placeholder="0" min="0"/></div>
+          <div class="input-row"><label for="in-water-flush">Toilet Flushes (Count)</label><input class="input-sm" id="in-water-flush" type="number" placeholder="0" min="0"/></div>
+          <div class="input-row"><label for="in-water-other">Other Usage (Liters)</label><input class="input-sm" id="in-water-other" type="number" placeholder="0" min="0"/></div>
+        </div>
+
+        <div class="input-card" style="grid-column: 1 / -1;">
+          <div class="card-glow yellow"></div>
+          <div class="input-card-header">
+            <div class="input-card-icon energy-icon">⚡</div>
+            <div><h3>Electricity &amp; Appliances</h3><span>Enter meter reading or estimate by appliance hours</span></div>
+          </div>
+
+          <div class="input-row" style="max-width: 320px; margin-bottom: 1.5rem;">
+            <label for="in-elec">Direct Meter Reading (kWh - Optional)</label>
+            <input class="input-sm" id="in-elec" type="number" placeholder="0" min="0" step="any"/>
+          </div>
+
+          <h4 style="color:var(--emerald); font-size:0.88rem; margin-bottom:1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">Or calculate by appliances (Hours &amp; Minutes)</h4>
+
+          <div class="appliance-grid">
+            <div class="appliance-item"><div class="input-row"><label>Air Conditioner (AC)</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-ac-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-ac-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Air Cooler</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-cooler-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-cooler-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Ceiling / Table Fan</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-fan-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-fan-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Lights (Tube / Bulb)</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-light-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-light-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Microwave / Oven</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-micro-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-micro-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Television (TV)</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-tv-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-tv-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Refrigerator</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-fridge-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-fridge-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>Washing Machine</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-wash-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-wash-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+            <div class="appliance-item"><div class="input-row"><label>PC / Laptop</label><div style="display:flex;gap:.5rem;"><input class="input-sm" id="app-pc-hr" type="number" placeholder="Hr" min="0"/><input class="input-sm" id="app-pc-min" type="number" placeholder="Min" min="0" max="59"/></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calculateCO2()">
+        <span class="btn-shine"></span>
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+        Calculate &amp; Save CO&#8322; Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-result">
+  <div class="modal-box" style="max-width:500px;text-align:left;">
+    <button class="modal-close" onclick="closeModal('modal-result')" aria-label="Close">✕</button>
+    <h2 style="margin-bottom:1.35rem;color:var(--emerald);">Your CO&#8322; Report</h2>
+    <div id="result-content"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:1.35rem;" onclick="closeModal('modal-result');showNotif('✅','Data saved to your dashboard!')">Save &amp; Close</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-warn">
+  <div class="modal-box" style="text-align:center;">
+    <button class="modal-close" onclick="closeModal('modal-warn')" aria-label="Close">✕</button>
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title" style="color:#f59e0b;">Please Enter Inputs</div>
+    <div class="modal-text">You haven't entered any activity data. Fill in at least one field to calculate your CO&#8322; emissions.</div>
+    <button class="btn btn-primary" onclick="closeModal('modal-warn')">Got it!</button>
+  </div>
+</div>
+
+<script src="{% static 'script.js' %}?v=20"></script>
+</body>
+</html>

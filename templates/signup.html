@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign Up – VayuWatch</title>
+<link rel="stylesheet" href="{% static 'style.css' %}?v=20"/>
+</head>
+<body>
+<canvas id="particle-canvas"></canvas>
+<div id="notif-container"></div>
+
+<div class="auth-topbar">
+  <a href="{% url 'index' %}" class="nav-logo">
+    <span class="brand-mark" aria-hidden="true">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+      </svg>
+    </span>
+    Vayu<span>Watch</span>
+  </a>
+  <div class="nav-btns">
+    <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle theme">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+    </button>
+    <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Sign In</a>
+  </div>
+</div>
+
+<div class="auth-page">
+  <div class="auth-box" style="max-width:520px;">
+    <a href="{% url 'index' %}" class="auth-logo">Vayu<span>Watch</span></a>
+    <div class="auth-subtitle">Create your eco account and start tracking your carbon footprint</div>
+
+    <form id="signup-form" onsubmit="event.preventDefault();">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group"><label for="su-name">Full Name</label><input type="text" id="su-name" class="form-control" placeholder="Aanya Rao" required/></div>
+        <div class="form-group"><label for="su-city">City</label><input type="text" id="su-city" class="form-control" placeholder="Mumbai" required/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="su-age">Age</label><input type="number" id="su-age" class="form-control" placeholder="25" min="1" required/></div>
+        <div class="form-group">
+          <label for="su-gender">Gender</label>
+          <select id="su-gender" class="form-control" required>
+            <option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="non-binary">Non-binary</option><option value="prefer-not-to-say">Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="su-email">Email Address</label>
+        <div style="position: relative;">
+          <input type="email" id="su-email" class="form-control" placeholder="hello@example.com" oninput="toggleSignupOtpBtn(this.value)" required/>
+          <span id="email-verified-badge" style="display:none; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--emerald); font-size:.82rem; font-weight: 700;">✓ Verified</span>
+        </div>
+
+        <button type="button" id="btn-send-otp" class="btn btn-outline btn-full" style="display: none; margin-top: 0.65rem; padding: 0.6rem; font-size: 0.86rem;" onclick="handleSendSignupOTP()">Send Verification OTP</button>
+
+        <div id="otp-group" class="otp-box" style="display: none;">
+          <label for="su-otp" style="color: var(--emerald); font-size: 0.8rem;">Enter 6-Digit Verification Code</label>
+          <input type="text" id="su-otp" class="form-control" placeholder="000000" maxlength="6" style="letter-spacing: 6px; font-weight: 700; text-align: center; font-size: 1.15rem; margin-bottom: 0.85rem;" />
+
+          <div style="display: flex; gap: 0.6rem;">
+            <button type="button" id="btn-resend-otp" class="btn btn-ghost" style="flex: 1; padding: 0.55rem; font-size: 0.85rem;" onclick="handleSendSignupOTP()" disabled>Resend in 30s</button>
+            <button type="button" id="btn-verify-otp" class="btn btn-primary" style="flex: 1; padding: 0.55rem; font-size: 0.85rem;" onclick="verifySignupOTP()">Verify Code</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="su-occ">Occupation</label>
+        <select id="su-occ" class="form-control" required>
+          <option value="">Select</option><option value="student">Student</option><option value="professional">Professional</option><option value="business_owner">Business Owner</option><option value="homemaker">Homemaker</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="su-pw">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="su-pw" class="form-control" placeholder="Create strong password" oninput="checkPwStrength(this.value)" style="padding-right:2.6rem;" required/>
+          <button type="button" class="pw-toggle" onclick="togglePassword('su-pw', this)" aria-label="Show password">
+            <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="pw-strength"><div class="pw-strength-bar" id="pw-bar"></div></div>
+        <div class="pw-label" id="pw-label">Enter password</div>
+      </div>
+      <div class="form-group" style="margin-bottom: 1.65rem;">
+        <label for="su-cpw">Confirm Password</label>
+        <div class="input-wrap">
+          <input type="password" id="su-cpw" class="form-control" placeholder="Repeat your password" style="padding-right:2.6rem;" required/>
+          <button type="button" class="pw-toggle" onclick="togglePassword('su-cpw', this)" aria-label="Show password">
+            <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="btn-final-submit" class="btn btn-primary btn-full" style="display: none;" onclick="handleSignup()">Create Account</button>
+    </form>
+
+    <div class="auth-link">
+      Already have an account? <a href="{% url 'login' %}">Sign In</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-success">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-success')" aria-label="Close">✕</button>
+    <div class="modal-icon" id="modal-icon">&#9989;</div>
+    <div class="modal-title" id="modal-title">Success!</div>
+    <div class="modal-text" id="modal-text">Operation completed successfully.</div>
+    <button class="btn btn-primary" id="modal-btn" onclick="closeModal('modal-success')">Continue</button>
+  </div>
+</div>
+
+<script src="{% static 'script.js' %}?v=20"></script>
+</body>
+</html>
